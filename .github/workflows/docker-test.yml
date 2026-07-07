@@ -1,0 +1,38 @@
+name: Prueba Docker
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  docker-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descargar el código del repositorio
+      - uses: actions/checkout@v4
+
+      # Construir la imagen Docker
+      - name: Construir imagen
+        run: docker build -t mi-imagen .
+
+      # Ejecutar el contenedor
+      - name: Ejecutar contenedor
+        run: docker run -d --name app -p 5000:5000 mi-imagen
+
+      # Esperar unos segundos para que Flask inicie
+      - name: Esperar
+        run: sleep 10
+
+      # Hacer petición a la aplicación
+      - name: Probar aplicación
+        run: curl http://localhost:5000
+
+      # Mostrar logs del contenedor
+      - name: Ver logs
+        run: docker logs app
+
+      # Borrar contenedor
+      - name: Limpiar
+        run: docker rm -f app
